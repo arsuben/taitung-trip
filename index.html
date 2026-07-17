@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>台東 3天2夜行程</title>
+<style>
+  :root {
+    --bg:           #F5F5F7;
+    --surface:      #ffffff;
+    --surface2:     #EBEBED;
+    --border:       #D8D8DC;
+    --text:         #1A1A1A;
+    --text2:        #757580;
+    --accent:       #E8175D;
+    --accent-light: #FFE4EF;
+    --accent-dark:  #B00040;
+    --accent-mid:   #F780AD;
+    --danger:       #E8532A;
+    --success:      #2CA87F;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans TC', sans-serif;
+    min-height: 100vh;
+    font-size: 15px;
+  }
+
+  /* ─── Header ─── */
+  .header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 14px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky; top: 0; z-index: 100;
+  }
+  .header h1 { font-size: 18px; font-weight: 700; color: var(--accent); }
+  .en-sub { font-size: 11.5px; font-weight: 600; color: var(--text2); margin-left: 6px; font-style: italic; }
+  .header-sub { font-size: 12px; color: var(--text2); margin-top: 2px; display: flex; align-items: center; gap: 5px; }
+  .live-dot {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: var(--success);
+    display: inline-block;
+    animation: blink 1.4s ease-in-out infinite;
+  }
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.3} }
+
+  .btn {
+    border: none; border-radius: 10px; cursor: pointer;
+    font-size: 14px; font-weight: 600; padding: 10px 16px;
+    transition: opacity 0.15s;
+    font-family: inherit;
+  }
+  .btn:hover { opacity: 0.88; }
+  .btn-primary { background: var(--accent); color: #fff; }
+  .btn-secondary { background: var(--surface2); border: 1px solid var(--border); color: var(--text); }
+  .btn-danger { background: var(--danger); color: #fff; }
+  .btn-sm { padding: 5px 10px; font-size: 12px; border-radius: 8px; }
+
+  /* ─── Trip info bar ─── */
+  .trip-info {
+    display: flex; gap: 10px; flex-wrap: wrap;
+    padding: 12px 16px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+  }
+  .info-chip {
+    background: var(--accent-light);
+    color: var(--accent-dark);
+    font-size: 12.5px; font-weight: 600;
+    padding: 6px 12px;
+    border-radius: 20px;
+  }
+
+  /* ─── Board ─── */
+  .board {
+    display: flex;
+    gap: 14px;
+    padding: 16px;
+    overflow-x: auto;
+    align-items: flex-start;
+  }
+  .day-column {
+    background: var(--surface2);
+    border-radius: 14px;
+    min-width: 280px;
+    max-width: 320px;
+    flex: 1 0 280px;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .day-header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 4px 4px 2px;
+  }
+  .day-header .day-title { font-size: 15px; font-weight: 700; color: var(--accent-dark); }
+  .day-header .day-count { font-size: 12px; color: var(--text2); }
+  .day-weather {
+    display: flex; align-items: center; gap: 5px;
+    font-size: 12px; color: var(--text2); font-weight: 600;
+    padding: 0 4px 8px;
+  }
+  .day-weather .rain { color: var(--accent); }
+  .add-in-column {
+    background: transparent;
+    border: 1.5px dashed var(--border);
+    color: var(--text2);
+    border-radius: 10px;
+    padding: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .add-in-column:hover { border-color: var(--accent); color: var(--accent); }
+
+  .card-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-height: 40px;
+  }
+  .card-list.drag-over { background: var(--accent-light); border-radius: 10px; }
+
+  .item-card {
+    background: var(--surface);
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--accent-mid);
+    padding: 10px 12px;
+    cursor: grab;
+    position: relative;
+  }
+  .item-card.dragging { opacity: 0.35; }
+  .item-card .card-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+  .item-card .time-badge {
+    font-size: 12px; font-weight: 700; color: var(--accent);
+    background: var(--accent-light); padding: 2px 8px; border-radius: 10px;
+  }
+  .item-card .edit-icon { background: none; border: none; cursor: pointer; font-size: 13px; color: var(--text2); padding: 2px 4px; }
+  .item-card .edit-icon:hover { color: var(--accent); }
+  .item-card .card-title { font-size: 14.5px; font-weight: 700; margin-top: 6px; }
+  .item-card .card-note { font-size: 12.5px; color: var(--text2); margin-top: 3px; white-space: pre-wrap; }
+  .item-card .card-title-en { font-size: 12.5px; color: var(--text2); font-style: italic; margin-top: 1px; }
+  .item-card .card-note-en { font-size: 11.5px; color: var(--text2); font-style: italic; margin-top: 2px; white-space: pre-wrap; }
+  .item-card .card-link { display: inline-block; margin-top: 6px; font-size: 12px; color: var(--accent); text-decoration: none; font-weight: 600; }
+  .item-card .card-link:hover { text-decoration: underline; }
+
+  .travel-connector {
+    display: flex; align-items: center; gap: 6px;
+    padding: 2px 4px 2px 20px;
+    font-size: 11.5px; color: var(--text2); font-weight: 600;
+  }
+  .travel-connector::before {
+    content: ""; width: 1.5px; height: 14px; background: var(--border); margin-left: 5px;
+  }
+
+  .empty-hint { font-size: 12.5px; color: var(--text2); text-align: center; padding: 14px 4px; }
+
+  /* ─── Modal ─── */
+  .modal-overlay {
+    display: none;
+    position: fixed; inset: 0; background: rgba(0,0,0,0.35);
+    align-items: center; justify-content: center; z-index: 200; padding: 16px;
+  }
+  .modal-overlay.active { display: flex; }
+  .modal {
+    background: var(--surface); border-radius: 16px; padding: 20px;
+    width: 100%; max-width: 380px; display: flex; flex-direction: column; gap: 10px;
+  }
+  .modal h3 { font-size: 16px; margin-bottom: 4px; }
+  .modal label { font-size: 12.5px; font-weight: 600; color: var(--text2); margin-top: 4px; }
+  .modal input, .modal select, .modal textarea {
+    border: 1px solid var(--border); border-radius: 8px; padding: 9px 10px;
+    font-size: 14px; font-family: inherit; background: var(--bg); color: var(--text);
+  }
+  .modal textarea { resize: vertical; min-height: 50px; }
+  .modal-actions { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  .modal-actions .btn { flex: 1; }
+
+  #toast {
+    position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%) translateY(20px);
+    background: #1A1A1A; color: #fff; padding: 10px 18px; border-radius: 10px;
+    font-size: 13px; opacity: 0; pointer-events: none; transition: all 0.25s; z-index: 300;
+  }
+  #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  @media (max-width: 640px) {
+    .board { padding: 12px; gap: 10px; }
+    .day-column { min-width: 78vw; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div>
+    <h1>🌊 台東 3天2夜 <span class="en-sub">Taitung 3D2N Trip</span></h1>
+    <div class="header-sub"><span class="live-dot"></span>即時同步中 Live Sync</div>
+  </div>
+  <button class="btn btn-primary" onclick="openAddModal('day1')">＋ 新增行程 Add</button>
+</div>
+
+<div class="trip-info">
+  <div class="info-chip">🏨 娜路彎花園酒店・2 晚 Naruwan Garden Hotel · 2 nights</div>
+  <div class="info-chip">🚗 租車 7/19 15:00 取車・7/21 15:00 還車 Rental car: pick up 7/19 15:00 · return 7/21 15:00</div>
+  <div class="info-chip">🚆 7/19 09:25台北→13:52台東・7/21 17:46台東→21:38台北 Train: Taipei→Taitung 7/19 09:25–13:52 · Taitung→Taipei 7/21 17:46–21:38</div>
+</div>
+
+<div class="board" id="board">
+  <div class="day-column" data-day="day1">
+    <div class="day-header">
+      <span class="day-title">7月19日（日）<span class="en-sub">Sun, Jul 19</span></span>
+      <span class="day-count" id="count-day1"></span>
+    </div>
+    <div class="day-weather">🌦️ 35°/27°　<span class="rain">降雨 58% Rain 58%</span>　少量降雨 Light rain</div>
+    <div class="card-list" id="list-day1" data-day="day1"></div>
+    <button class="add-in-column" onclick="openAddModal('day1')">＋ 新增 Add</button>
+  </div>
+  <div class="day-column" data-day="day2">
+    <div class="day-header">
+      <span class="day-title">7月20日（一）<span class="en-sub">Mon, Jul 20</span></span>
+      <span class="day-count" id="count-day2"></span>
+    </div>
+    <div class="day-weather">⛅ 37°/27°　<span class="rain">降雨 55% Rain 55%</span>　多雲時晴 Mostly cloudy/clear</div>
+    <div class="card-list" id="list-day2" data-day="day2"></div>
+    <button class="add-in-column" onclick="openAddModal('day2')">＋ 新增 Add</button>
+  </div>
+  <div class="day-column" data-day="day3">
+    <div class="day-header">
+      <span class="day-title">7月21日（二）<span class="en-sub">Tue, Jul 21</span></span>
+      <span class="day-count" id="count-day3"></span>
+    </div>
+    <div class="day-weather">🌧️ 35°/27°　<span class="rain">降雨 61% Rain 61%</span>　短時陣雨 Brief showers</div>
+    <div class="card-list" id="list-day3" data-day="day3"></div>
+    <button class="add-in-column" onclick="openAddModal('day3')">＋ 新增 Add</button>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-item">
+  <div class="modal">
+    <h3 id="modal-title">新增行程 Add Item</h3>
+    <label>日期 Date</label>
+    <select id="f-day">
+      <option value="day1">7/19（日）Sun</option>
+      <option value="day2">7/20（一）Mon</option>
+      <option value="day3">7/21（二）Tue</option>
+    </select>
+    <label>時間 Time</label>
+    <input type="time" id="f-time">
+    <label>標題 Title</label>
+    <input type="text" id="f-title" placeholder="例如：初鹿牧場">
+    <label>英文標題（選填）Title in English</label>
+    <input type="text" id="f-title-en" placeholder="e.g. Chulu Ranch">
+    <label>備註 Notes</label>
+    <textarea id="f-note" placeholder="選填"></textarea>
+    <label>英文備註（選填）Notes in English</label>
+    <textarea id="f-note-en" placeholder="optional"></textarea>
+    <label>連結（Google Maps 等）Link</label>
+    <input type="text" id="f-link" placeholder="選填">
+    <label>到下一站車程（分鐘，選填）Travel to next (min)</label>
+    <input type="number" id="f-travel" min="0" placeholder="例如：25">
+    <div class="modal-actions">
+      <button class="btn btn-danger" id="btn-delete" onclick="deleteItem()" style="display:none">刪除 Delete</button>
+      <button class="btn btn-secondary" onclick="closeModal()">取消 Cancel</button>
+      <button class="btn btn-primary" onclick="saveItem()">儲存 Save</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getDatabase, ref, set, remove, push, update, onValue, get }
+  from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+// 沿用 ariel-workingflow 同一個 Firebase 專案，資料存在獨立路徑 trips/taitung_20260719 下，不會與其他行程資料衝突
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyBqQ2sw5CUQB19eqH8w3O1AX5RWu6OJy0o",
+  authDomain: "meeting-agenda-7a7ea.firebaseapp.com",
+  databaseURL: "https://meeting-agenda-7a7ea-default-rtdb.firebaseio.com",
+  projectId: "meeting-agenda-7a7ea",
+  storageBucket: "meeting-agenda-7a7ea.firebasestorage.app",
+  messagingSenderId: "630222540010",
+  appId: "1:630222540010:web:4a14a7310e53fd5b8d9b93",
+  measurementId: "G-6LK5YVLS6H"
+};
+
+const app = initializeApp(FIREBASE_CONFIG);
+const db  = getDatabase(app);
+const TRIP_PATH = "trips/taitung_20260719/items";
+const itemsRef = ref(db, TRIP_PATH);
+
+const DAYS = ["day1", "day2", "day3"];
+let allItems = {};
+let editingId = null;
+
+// travelMin：與下一站之間的預估車程分鐘數（粗估，僅供參考，可在網頁上點編輯校正）
+const SEED = [
+  { day: "day1", time: "09:25", title: "🚆 台北 → 台東（自強號）", titleEn: "Taipei → Taitung (Express Train)", note: "13:52 抵達台東車站", noteEn: "Arrives Taitung Station 13:52", link: "", travelMin: null },
+  { day: "day1", time: "15:00", title: "🚗 取車", titleEn: "Pick up rental car", note: "租車取車，準備出發", noteEn: "Pick up the rental car, ready to depart", link: "", travelMin: 15 },
+  { day: "day1", time: "15:30", title: "小野柳風景區", titleEn: "Xiaoyeliu Scenic Area", note: "", noteEn: "", link: "https://share.google/DbbOuvQx3ve0FblNe", travelMin: null },
+  { day: "day1", time: "18:00", title: "臺東觀光夜市（晚餐）", titleEn: "Taitung Tourist Night Market (Dinner)", note: "", noteEn: "", link: "https://share.google/Aa87JqyHCDDBG8JTg", travelMin: null },
+  { day: "day1", time: "21:30", title: "🏨 入住 娜路彎花園酒店", titleEn: "Check in: Naruwan Garden Hotel", note: "", noteEn: "", link: "", travelMin: null },
+
+  { day: "day2", time: "07:30", title: "初鹿牧場", titleEn: "Chulu Ranch", note: "", noteEn: "", link: "https://share.google/RFADNHRDPLAjezdY9", travelMin: 35 },
+  { day: "day2", time: "08:30", title: "🌾 伯朗大道", titleEn: "Bolang (Mr. Brown) Avenue", note: "池上鄉，一望無際稻田，可租單車遊覽，早上光線最好、避開午後雷陣雨", noteEn: "Chishang Township — endless rice paddies, bikes for rent. Best light in the morning, avoids afternoon thunderstorms.", link: "https://www.google.com/maps/search/伯朗大道", travelMin: 55 },
+  { day: "day2", time: "12:00", title: "台東原生應用植物園（野菜自助午餐）", titleEn: "Taitung Indigenous Botanical Garden (Wild Veggie Buffet Lunch)", note: "週一僅供應午餐", noteEn: "Lunch only on Mondays", link: "https://share.google/JTOjuILqmzYo2i0T4", travelMin: 10 },
+  { day: "day2", time: "13:30", title: "🎶 鐵花村音樂聚落", titleEn: "Tiehua Music Village", note: "舊台鐵宿舍改建的文創市集，手作攤位、小吃、live music，10:00-22:00", noteEn: "Creative market in a converted old railway dorm — handmade stalls, snacks, live music. 10:00-22:00", link: "https://www.google.com/maps/search/鐵花村音樂聚落", travelMin: null },
+
+  { day: "day3", time: "12:00", title: "斗六嘴大王魷魚羹麵（午餐）", titleEn: "Douliuzui King Squid Soup Noodles (Lunch)", note: "", noteEn: "", link: "https://share.google/WNBXgqIv4boTi0Rvm", travelMin: null },
+  { day: "day3", time: "15:00", title: "🚗 還車", titleEn: "Return rental car", note: "", noteEn: "", link: "", travelMin: 5 },
+  { day: "day3", time: "15:15", title: "☕ 墾墨咖啡", titleEn: "Kenmo Coffee", note: "鄰近台東火車站，還車後定點等車、休息", noteEn: "Near Taitung Station — rest and wait here after returning the car", link: "https://www.google.com/maps/search/墾墨咖啡+台東市更生路1208號", travelMin: 5 },
+  { day: "day3", time: "17:46", title: "🚆 台東 → 台北（自強號）", titleEn: "Taitung → Taipei (Express Train)", note: "21:38 抵達台北車站", noteEn: "Arrives Taipei Station 21:38", link: "", travelMin: null },
+];
+
+function esc(s) {
+  return String(s ?? "")
+    .replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+}
+
+function showToast(msg, ms = 1800) {
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.classList.add("show");
+  setTimeout(() => el.classList.remove("show"), ms);
+}
+window.showToast = showToast;
+
+// ══════════════════════════════════════
+// Seed once if empty
+// ══════════════════════════════════════
+get(itemsRef).then(snap => {
+  if (!snap.exists()) {
+    const updates = {};
+    SEED.forEach((it, i) => {
+      const id = push(itemsRef).key;
+      updates[id] = { ...it, order: i };
+    });
+    update(itemsRef, updates);
+  }
+});
+
+// ══════════════════════════════════════
+// Realtime listener + render
+// ══════════════════════════════════════
+onValue(itemsRef, snap => {
+  allItems = snap.val() || {};
+  render();
+});
+
+function itemsForDay(day) {
+  return Object.entries(allItems)
+    .filter(([, v]) => v.day === day)
+    .sort((a, b) => (a[1].order ?? 0) - (b[1].order ?? 0));
+}
+
+function render() {
+  DAYS.forEach(day => {
+    const list = document.getElementById(`list-${day}`);
+    const entries = itemsForDay(day);
+    document.getElementById(`count-${day}`).textContent = entries.length ? `${entries.length} 項` : "";
+    if (!entries.length) {
+      list.innerHTML = `<div class="empty-hint">尚無行程，拖曳卡片到這裡或點「＋新增」<br>No items yet — drag a card here or tap "＋ Add"</div>`;
+      return;
+    }
+    list.innerHTML = entries.map(([id, it], i) => `
+      <div class="item-card" draggable="true" data-id="${id}">
+        <div class="card-top">
+          <span class="time-badge">${esc(it.time || "")}</span>
+          <button class="edit-icon" onclick="openEditModal('${id}')">✏️</button>
+        </div>
+        <div class="card-title">${esc(it.title)}</div>
+        ${it.titleEn ? `<div class="card-title-en">${esc(it.titleEn)}</div>` : ""}
+        ${it.note ? `<div class="card-note">${esc(it.note)}</div>` : ""}
+        ${it.noteEn ? `<div class="card-note-en">${esc(it.noteEn)}</div>` : ""}
+        ${it.link ? `<a class="card-link" href="${esc(it.link)}" target="_blank" rel="noopener">📍 開啟地圖 / View Map</a>` : ""}
+      </div>
+      ${i < entries.length - 1 && it.travelMin ? `<div class="travel-connector">🚗 約 ${esc(it.travelMin)} 分鐘</div>` : ""}
+    `).join("");
+  });
+  attachDragHandlers();
+}
+
+// ══════════════════════════════════════
+// Drag & drop (native HTML5 DnD)
+// ══════════════════════════════════════
+function attachDragHandlers() {
+  document.querySelectorAll(".item-card").forEach(card => {
+    card.addEventListener("dragstart", () => card.classList.add("dragging"));
+    card.addEventListener("dragend", () => card.classList.remove("dragging"));
+  });
+
+  document.querySelectorAll(".card-list").forEach(list => {
+    list.addEventListener("dragover", e => {
+      e.preventDefault();
+      list.classList.add("drag-over");
+      const dragging = document.querySelector(".item-card.dragging");
+      if (!dragging) return;
+      const after = getDragAfterElement(list, e.clientY);
+      if (after == null) list.appendChild(dragging);
+      else list.insertBefore(dragging, after);
+    });
+    list.addEventListener("dragleave", e => {
+      if (e.target === list) list.classList.remove("drag-over");
+    });
+    list.addEventListener("drop", () => {
+      list.classList.remove("drag-over");
+      persistOrder();
+    });
+  });
+}
+
+function getDragAfterElement(container, y) {
+  const els = [...container.querySelectorAll(".item-card:not(.dragging)")];
+  return els.reduce((closest, el) => {
+    const box = el.getBoundingClientRect();
+    const offset = y - box.top - box.height / 2;
+    if (offset < 0 && offset > closest.offset) return { offset, element: el };
+    return closest;
+  }, { offset: -Infinity, element: null }).element;
+}
+
+function persistOrder() {
+  const updates = {};
+  DAYS.forEach(day => {
+    const cards = document.querySelectorAll(`#list-${day} .item-card`);
+    cards.forEach((card, i) => {
+      const id = card.dataset.id;
+      updates[`${id}/day`] = day;
+      updates[`${id}/order`] = i;
+    });
+  });
+  if (Object.keys(updates).length) update(itemsRef, updates);
+}
+
+// ══════════════════════════════════════
+// Add / edit / delete modal
+// ══════════════════════════════════════
+window.openAddModal = function(day) {
+  editingId = null;
+  document.getElementById("modal-title").textContent = "新增行程 Add Item";
+  document.getElementById("f-day").value = day;
+  document.getElementById("f-time").value = "";
+  document.getElementById("f-title").value = "";
+  document.getElementById("f-title-en").value = "";
+  document.getElementById("f-note").value = "";
+  document.getElementById("f-note-en").value = "";
+  document.getElementById("f-link").value = "";
+  document.getElementById("f-travel").value = "";
+  document.getElementById("btn-delete").style.display = "none";
+  document.getElementById("modal-item").classList.add("active");
+};
+
+window.openEditModal = function(id) {
+  const it = allItems[id];
+  if (!it) return;
+  editingId = id;
+  document.getElementById("modal-title").textContent = "編輯行程 Edit Item";
+  document.getElementById("f-day").value = it.day;
+  document.getElementById("f-time").value = it.time || "";
+  document.getElementById("f-title").value = it.title || "";
+  document.getElementById("f-title-en").value = it.titleEn || "";
+  document.getElementById("f-note").value = it.note || "";
+  document.getElementById("f-note-en").value = it.noteEn || "";
+  document.getElementById("f-link").value = it.link || "";
+  document.getElementById("f-travel").value = it.travelMin || "";
+  document.getElementById("btn-delete").style.display = "block";
+  document.getElementById("modal-item").classList.add("active");
+};
+
+window.closeModal = function() {
+  document.getElementById("modal-item").classList.remove("active");
+};
+
+window.saveItem = function() {
+  const title = document.getElementById("f-title").value.trim();
+  if (!title) { showToast("請輸入標題 Please enter a title"); return; }
+  const day = document.getElementById("f-day").value;
+  const travelVal = document.getElementById("f-travel").value;
+  const data = {
+    day,
+    time: document.getElementById("f-time").value,
+    title,
+    titleEn: document.getElementById("f-title-en").value.trim() || null,
+    note: document.getElementById("f-note").value.trim(),
+    noteEn: document.getElementById("f-note-en").value.trim() || null,
+    link: document.getElementById("f-link").value.trim(),
+    travelMin: travelVal ? Number(travelVal) : null,
+  };
+  if (editingId) {
+    data.order = allItems[editingId]?.order ?? itemsForDay(day).length;
+    update(ref(db, `${TRIP_PATH}/${editingId}`), data);
+  } else {
+    data.order = itemsForDay(day).length;
+    set(push(itemsRef), data);
+  }
+  closeModal();
+  showToast("已儲存 Saved");
+};
+
+window.deleteItem = function() {
+  if (!editingId) return;
+  remove(ref(db, `${TRIP_PATH}/${editingId}`));
+  closeModal();
+  showToast("已刪除 Deleted");
+};
+</script>
+</body>
+</html>
