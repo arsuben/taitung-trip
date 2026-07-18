@@ -396,6 +396,7 @@ function attachDragHandlers() {
   document.querySelectorAll(".item-card").forEach(card => {
     card.addEventListener("dragstart", () => card.classList.add("dragging"));
     card.addEventListener("dragend", () => card.classList.remove("dragging"));
+    attachTouchDragHandlers(card);
   });
 
   document.querySelectorAll(".card-list").forEach(list => {
@@ -415,6 +416,56 @@ function attachDragHandlers() {
       list.classList.remove("drag-over");
       persistOrder();
     });
+  });
+}
+
+// ══════════════════════════════════════
+// Touch drag & drop (mobile — native HTML5 DnD doesn't fire on touch)
+// ══════════════════════════════════════
+function attachTouchDragHandlers(card) {
+  let pressTimer = null;
+  let dragging = false;
+  let startX = 0, startY = 0;
+
+  card.addEventListener("touchstart", e => {
+    if (e.target.closest(".edit-icon, .card-link")) return;
+    const touch = e.touches[0];
+    startX = touch.clientX;
+    startY = touch.clientY;
+    pressTimer = setTimeout(() => {
+      dragging = true;
+      card.classList.add("dragging");
+      if (navigator.vibrate) navigator.vibrate(15);
+    }, 220);
+  }, { passive: true });
+
+  card.addEventListener("touchmove", e => {
+    if (!dragging) {
+      const touch = e.touches[0];
+      if (Math.abs(touch.clientX - startX) > 10 || Math.abs(touch.clientY - startY) > 10) {
+        clearTimeout(pressTimer);
+      }
+      return;
+    }
+    e.preventDefault();
+    const touch = e.touches[0];
+    const target = document.elementFromPoint(touch.clientX, touch.clientY);
+    const list = target && target.closest(".card-list");
+    document.querySelectorAll(".card-list").forEach(l => l.classList.toggle("drag-over", l === list));
+    if (!list) return;
+    const after = getDragAfterElement(list, touch.clientY);
+    if (after == null) list.appendChild(card);
+    else list.insertBefore(card, after);
+  }, { passive: false });
+
+  card.addEventListener("touchend", () => {
+    clearTimeout(pressTimer);
+    if (dragging) {
+      dragging = false;
+      card.classList.remove("dragging");
+      document.querySelectorAll(".card-list").forEach(l => l.classList.remove("drag-over"));
+      persistOrder();
+    }
   });
 }
 
